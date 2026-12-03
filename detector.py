@@ -1,6 +1,7 @@
 # Logika deteksi pesan scam dan perhitungan skor risiko
 import re
-
+# ini disctionary indikator/keywords yg akan dihitung bobot(weight) bahaya sebarapa bahaya si dia
+# di cek diseluruh pesan
 SCAM_INDICATORS = {
     "Permintaan Data Sensitif (OTP/PIN/Password)": {
         "keywords": ["otp", "pin", "password", "kata sandi", "cvv", "kode verifikasi", "kode rahasia"],
@@ -23,15 +24,18 @@ SCAM_INDICATORS = {
         "weight": 30,
     },
 }
-
+# list 
+# di cek terhadap url dalam pesan
 SUSPICIOUS_DOMAINS = ["bit.ly", "tinyurl", "s.id", "t.me", "wa.me", "ngrok", "blogspot", "xyz", "top", "icu"]
 
 
 def analyze_message(message: str) -> dict:
+    # mesage artinya input pesan; str artinya pesannya berupa str; dict si fungsi mengembalikan/return dictionary
     """
     Menganalisis teks pesan dan mengembalikan hasil skor risiko beserta alasan deteksi.
     """
     if not message or not message.strip():
+        #artinya tidak ada pesan, .strip() memastikan ga ada apapun termasuk spasi
         return {
             "score": 0,
             "level": "Aman",
@@ -40,6 +44,7 @@ def analyze_message(message: str) -> dict:
         }
 
     text_lower = message.lower()
+    #text_lower mengubah isi pesan jadi nonkapital, karena The keyword list is all lowercase
     score = 0
     reasons = []
 
