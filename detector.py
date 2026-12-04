@@ -73,7 +73,6 @@ def analyze_message(message: str) -> dict:
         if caps_ratio > 0.6:
             score += 10
             reasons.append("Penggunaan huruf kapital berlebihan untuk memicu kepanikan")
-
     # Batasi skor maksimal di 100
     score = min(score, 100)
 
