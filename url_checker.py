@@ -39,10 +39,33 @@ def score_to_level(score: int) -> str:
     return "Rendah (Cenderung Aman)"
 
 
-def analyze_url(url: str) -> dict:
+def _merge_live_result(result: dict) -> dict:
+    """Buka URL dengan aman (url_inspector.py) lalu gabungkan temuannya ke hasil statis."""
+    try:
+        from url_inspector import inspect_live
+    except ImportError:
+        result["live"] = {
+            "reachable": False,
+            "error": "Modul pengecekan langsung belum siap (jalankan: pip install requests).",
+        }
+        return result
+
+    live = inspect_live(result["target"])
+    score = min(result["score"] + live["points"], 100)
+    result["score"] = score
+    result["level"] = score_to_level(score)
+    result["reasons"] = result["reasons"] + live["reasons"]
+    result["live"] = live
+    return result
+
+
+def analyze_url(url: str, live: bool = False) -> dict:
     """
-    Menganalisis satu URL secara langsung dan mengembalikan skor risiko,
-    status level, daftar alasan/indikator, serta tautan referensi pelaporan IC4.
+    Menganalisis satu URL dan mengembalikan skor risiko, status level,
+    daftar alasan/indikator, serta tautan referensi pelaporan IC4.
+
+    live=False : hanya memeriksa struktur URL (cepat, tidak membuka situs).
+    live=True  : juga membuka halaman secara aman dan menganalisis isinya.
     """
     if not url or not url.strip():
         return {
@@ -99,10 +122,13 @@ def analyze_url(url: str) -> dict:
 
     score = min(score, 100)
 
-    return {
+    result = {
         "target": normalized,
         "score": score,
         "level": score_to_level(score),
         "reasons": reasons,
         "report_url": IC4_REPORT_URL,
     }
+    if live:
+        result = _merge_live_result(result)
+    return result

@@ -8,7 +8,9 @@ from batch_checker import (
 from detector import analyze_message
 from file_checker_ui import render_cek_file
 from screenshot_scanner_ui import render_screenshot_scanner
+from result_view import show_live_info, show_url_explanation
 from url_checker import IC4_REPORT_URL, analyze_url
+from url_explainer import explain_url_result
 
 st.set_page_config(
     page_title="ScamShield - Deteksi Penipuan Digital",
@@ -89,11 +91,18 @@ with tab_url:
         placeholder="Contoh: http://bit.ly/klaim-hadiah-gratis atau https://example.com",
     )
 
+    live_mode = st.checkbox(
+        "Buka & analisis halaman secara langsung (lebih akurat, tapi lebih lambat)",
+        help="Server membuka tautan dengan aman (tanpa menjalankan JavaScript, tanpa mengunduh file, "
+             "alamat jaringan internal diblokir) lalu memeriksa isi halamannya.",
+    )
+
     if st.button("Cek URL Sekarang", type="primary", use_container_width=True):
         if not url_input.strip():
             st.warning("Silakan masukkan alamat URL terlebih dahulu.")
         else:
-            url_res = analyze_url(url_input)
+            with st.spinner("Membuka dan menganalisis halaman..." if live_mode else "Menganalisis URL..."):
+                url_res = analyze_url(url_input, live=live_mode)
             u_score = url_res["score"]
             u_level = url_res["level"]
             u_reasons = url_res["reasons"]
@@ -103,19 +112,17 @@ with tab_url:
             st.metric(label="Skor Risiko URL", value=f"{u_score} / 100")
             st.progress(u_score / 100)
 
-            if u_score >= 60:
-                st.error(f"**Status Risiko:** {u_level}")
-            elif u_score >= 30:
-                st.warning(f"**Status Risiko:** {u_level}")
-            else:
-                st.success(f"**Status Risiko:** {u_level}")
+            st.caption(f"Tingkat risiko: {u_level}")
+            show_url_explanation(explain_url_result(url_res))
 
-            if u_reasons:
-                st.markdown("### Indikator yang Terdeteksi:")
-                for r in u_reasons:
-                    st.write(f"- {r}")
-            else:
-                st.info("Tidak ditemukan indikator risiko mencurigakan pada struktur URL ini.")
+            with st.expander("Detail teknis (untuk yang penasaran)"):
+                if u_reasons:
+                    for r in u_reasons:
+                        st.text(f"- {r}")
+                else:
+                    st.text("Tidak ada indikator teknis yang terdeteksi.")
+                if live_mode and url_res.get("live"):
+                    show_live_info(url_res["live"])
 
             if u_score >= 30:
                 st.info(f"Jika terindikasi penipuan, cek panduan pelaporan di [IC4 - Laporkan Penipuan]({url_res['report_url']}).")
