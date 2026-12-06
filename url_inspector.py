@@ -188,12 +188,18 @@ class _SafeAdapter(HTTPAdapter):
 # ============================================================
 
 def _fetch(url: str, state: dict) -> None:
+    """Buka URL dengan session tertutup otomatis dan tanpa proxy environment."""
+    with requests.Session() as session:
+        session.trust_env = False
+        session.mount("http://", _SafeAdapter())
+        session.mount("https://", _SafeAdapter())
+        _fetch_with_session(url, state, session)
+
+
+def _fetch_with_session(url: str, state: dict, session) -> None:
     """Buka URL dan isi 'state' (hops, html, download, dll). Raise UnsafeTarget /
     UnresolvableHost / RequestException jika gagal. 'state' diisi bertahap supaya hasil
     sebagian (mis. rantai redirect) tetap bisa dibaca saat terjadi error."""
-    session = requests.Session()
-    session.mount("http://", _SafeAdapter())
-    session.mount("https://", _SafeAdapter())
     deadline = time.monotonic() + MAX_TOTAL_SECONDS
     current = url
 
@@ -221,19 +227,17 @@ def _fetch(url: str, state: dict) -> None:
         clean_url = parsed._replace(netloc=netloc, fragment="").geturl()
 
         headers = {"User-Agent": USER_AGENT, "Accept": "text/html,*/*;q=0.5"}
-        verify = True
-        while True:
-            try:
-                resp = session.get(clean_url, headers=headers, allow_redirects=False,
-                                   stream=True, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
-                                   verify=verify)
-                break
-            except SSLError:
-                if not verify:
-                    raise
-                # Sertifikat bermasalah: catat sebagai temuan, lalu lihat isinya tanpa verifikasi.
-                state["tls_error"] = True
-                verify = False
+        remaining = max(0.1, deadline - time.monotonic())
+        # Sertifikat yang gagal diverifikasi menghentikan inspeksi. Tidak ada fallback
+        # verify=False karena itu akan melewati perlindungan TLS.
+        resp = session.get(
+            clean_url,
+            headers=headers,
+            allow_redirects=False,
+            stream=True,
+            timeout=(min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining)),
+            verify=True,
+        )
 
         try:
             state["hops"].append({"url": clean_url, "status": resp.status_code, "ips": ips})
@@ -494,7 +498,7 @@ def inspect_live(url: str) -> dict:
     live = {
         "reachable": False, "error": "", "final_url": url, "hops": [], "title": "",
         "status": None, "tls_error": False, "has_password_field": False,
-        "points": 0, "reasons": [],
+        "points": 0, "reasons": [], "inspection_status": "insufficient",
     }
     state = {"hops": [], "final_url": url, "status": None, "tls_error": False}
     findings = []
@@ -503,19 +507,27 @@ def inspect_live(url: str) -> dict:
         _fetch(url, state)
     except UnsafeTarget as exc:
         live["error"] = f"Halaman tidak dibuka karena alasan keamanan: {exc}."
-        if state["hops"]:
-            _add(findings, INTERNAL_REDIRECT_POINTS,
-                 f"[Live] Tautan mengalihkan ke alamat yang tidak aman dibuka ({exc})")
+        live["inspection_status"] = "security_blocked"
+        _add(findings, INTERNAL_REDIRECT_POINTS,
+             f"[Live] Tautan mengalihkan ke alamat yang tidak aman dibuka ({exc})")
     except UnresolvableHost:
         live["error"] = "Nama domain tidak ditemukan (mungkin salah ketik atau situsnya sudah dimatikan)."
+        live["inspection_status"] = "unreachable"
     except Timeout:
         live["error"] = "Situs terlalu lama merespons sehingga pemeriksaan dihentikan."
+        live["inspection_status"] = "unreachable"
     except SSLError:
-        live["error"] = "Koneksi aman (HTTPS) ke situs gagal."
+        state["tls_error"] = True
+        live["error"] = "Sertifikat/koneksi HTTPS tidak dapat diverifikasi; inspeksi dihentikan."
+        live["inspection_status"] = "security_blocked"
+        if not state["hops"]:
+            _add(findings, TLS_ERROR_POINTS, "[Live] Sertifikat HTTPS tidak valid; inspeksi dihentikan")
     except RequestsConnectionError:
         live["error"] = "Tidak bisa tersambung ke situs (ditolak atau tidak aktif)."
+        live["inspection_status"] = "unreachable"
     except RequestException:
         live["error"] = "Halaman tidak dapat dibuka karena kesalahan jaringan."
+        live["inspection_status"] = "unreachable"
 
     live["hops"] = state["hops"]
     live["final_url"] = state["final_url"]
@@ -524,8 +536,11 @@ def inspect_live(url: str) -> dict:
 
     if state["hops"]:
         live["reachable"] = True
+        if live["inspection_status"] == "insufficient":
+            live["inspection_status"] = "checked"
         _analyze_chain(state, url, findings)
         if state.get("too_many_redirects"):
+            live["inspection_status"] = "insufficient"
             _add(findings, REDIRECT_CHAIN_POINTS,
                  f"[Live] Pengalihan melebihi batas {MAX_REDIRECTS} kali (kemungkinan sengaja berputar-putar)")
         if state.get("download"):
@@ -533,6 +548,9 @@ def inspect_live(url: str) -> dict:
                  f"[Live] Tautan langsung mengunduh file berisiko ({state['download'][:80]}); isinya tidak diunduh")
         if state.get("html"):
             _analyze_html(state["html"], state["final_url"], findings, live)
+        elif not state.get("download"):
+            live["inspection_status"] = "insufficient"
+            live["error"] = live.get("error") or "Halaman dapat dijangkau, tetapi konten yang didukung tidak tersedia."
         if state.get("truncated"):
             _add(findings, 0, "[Live] Info: halaman sangat besar, hanya bagian awal yang dianalisis")
 

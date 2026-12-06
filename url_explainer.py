@@ -46,10 +46,10 @@ _RULES = [
     (r"^Menggunakan protokol HTTP", "waspada",
      lambda m: "Alamat ini tidak memakai gembok keamanan (HTTPS). Apa pun yang Anda ketik di "
                "sana bisa dibaca pihak lain.", None),
-    (r"^Domain/shortener berisiko terdeteksi \((?P<d>.*)\)", "waspada",
-     lambda m: "Alamat ini dipersingkat atau memakai akhiran yang sering dipakai penipu "
-               f"({_clean_list(m['d'])}), sehingga tujuan aslinya tidak kelihatan sebelum dibuka.", None),
-    (r"^Menggunakan alamat IP langsung", "bahaya",
+    (r"^Menggunakan domain pemendek/hosting .* \((?P<d>.*)\)", "waspada",
+     lambda m: "Alamat ini memakai layanan pemendek atau hosting yang tujuan akhirnya perlu diperiksa "
+               f"({_clean_list(m['d'])}).", None),
+    (r"^Menggunakan alamat IP langsung", "waspada",
      lambda m: "Alamatnya berupa deretan angka, bukan nama situs. Situs resmi hampir tidak "
                "pernah memakai alamat seperti ini.", None),
     (r"^Memiliki (?P<n>\d+) bagian subdomain", "waspada",
@@ -62,6 +62,12 @@ _RULES = [
      lambda m: f"Alamatnya memuat kata pancingan ({_clean_list(m['k'])}) yang sering dipakai "
                "penipu agar korban panik atau tergoda.", None),
 
+    (r"^Menggunakan TLD yang sering disalahgunakan \(\.(?P<t>[a-z0-9-]+)\)", "waspada",
+     lambda m: f"Alamat ini berakhir dengan TLD .{m['t']}, yang perlu diperiksa lebih teliti.", None),
+    (r"^Hostname memakai karakter mirip huruf lain .*\((?P<b>[^)]*)\)", "bahaya",
+     lambda m: f"Sebagian huruf pada alamat menyerupai merek {_clean(m['b'])}, tetapi memakai karakter yang berbeda.", "tiruan"),
+    (r"^URL menggabungkan kata tindakan akun", "waspada",
+     lambda m: "Alamat menggabungkan kata terkait tindakan akun dengan konteks hadiah, tagihan, atau pengiriman. Periksa alamat resminya dahulu.", None),
     # ---------- Hasil membuka halaman (url_inspector.py) ----------
     (r"^\[Live\] Tautan dialihkan (?P<n>\d+) kali", "waspada",
      lambda m: "Saat dibuka, link ini melempar Anda ke beberapa alamat berbeda sebelum sampai "
@@ -129,6 +135,14 @@ def explain_url_result(result: dict) -> dict:
     """
     score = int(result.get("score", 0) or 0)
     level = _level(score)
+    live = result.get("live")
+    analysis_status = result.get("analysis_status")
+    inspection_status = (live or {}).get("inspection_status")
+    incomplete = (
+        analysis_status == "invalid"
+        or analysis_status in {"unreachable", "security_blocked", "insufficient"}
+        or inspection_status in {"unreachable", "security_blocked", "insufficient"}
+    )
 
     findings, categories, seen = [], set(), set()
     for reason in result.get("reasons", []):
@@ -157,11 +171,19 @@ def explain_url_result(result: dict) -> dict:
         tone = "error"
         headline = "🚫 Jangan dibuka. Kemungkinan besar ini penipuan."
         summary = "Link ini punya beberapa ciri yang biasa dipakai penipu. Sebaiknya jangan diklik."
-    elif level == "sedang":
+    elif level == "sedang" or incomplete:
         tone = "warning"
-        headline = "⚠️ Hati-hati. Ada tanda yang mencurigakan."
-        summary = ("Belum tentu penipuan, tetapi ada hal yang janggal. Jangan buru-buru klik atau "
-                   "mengisi data.")
+        headline = (
+            "⚠️ URL belum dapat dipastikan aman."
+            if incomplete else "⚠️ Hati-hati. Ada tanda yang mencurigakan."
+        )
+        if analysis_status == "invalid":
+            summary = "Format URL tidak valid, jadi URL ini tidak dapat diperiksa."
+        elif incomplete:
+            summary = "Pemeriksaan halaman tidak selesai atau dibatasi demi keamanan. Hasil ini belum cukup untuk menyatakan situs aman."
+        else:
+            summary = ("Belum tentu penipuan, tetapi ada hal yang janggal. Jangan buru-buru klik atau "
+                       "mengisi data.")
     else:
         tone = "success"
         headline = "✅ Tidak ada tanda bahaya yang jelas."
@@ -188,12 +210,15 @@ def explain_url_result(result: dict) -> dict:
                       "bank atau penyedia layanan lewat kontak resmi, lalu laporkan ke IC4.")
 
     notes = []
-    live = result.get("live")
+    if analysis_status == "invalid":
+        notes.append("Periksa ejaan URL dan pastikan alamat dimulai dengan hostname yang valid.")
     if live is not None and not live.get("reachable"):
         notes.append("Halaman tidak berhasil dibuka, jadi penilaian ini hanya berdasarkan bentuk "
                      "alamatnya. Situs yang tidak bisa dibuka belum tentu aman.")
     elif live is not None and live.get("error"):
-        notes.append("Pemeriksaan halaman terhenti di tengah jalan, jadi hasilnya bisa belum lengkap.")
+        notes.append(f"Pemeriksaan langsung belum lengkap: {live['error']}")
+    if inspection_status == "security_blocked" and live and live.get("error"):
+        notes.append("Halaman dihentikan oleh perlindungan keamanan sebelum kontennya diperiksa.")
 
     return {"tone": tone, "headline": headline, "summary": summary,
             "points": points, "advice": advice, "notes": notes}
