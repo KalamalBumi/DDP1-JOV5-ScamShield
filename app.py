@@ -6,6 +6,8 @@ from batch_checker import (
     run_batch_check,
 )
 from detector import analyze_message
+from file_checker_ui import render_cek_file
+from screenshot_scanner_ui import render_screenshot_scanner
 from url_checker import IC4_REPORT_URL, analyze_url
 
 st.set_page_config(
@@ -17,10 +19,12 @@ st.set_page_config(
 st.title("🛡️ ScamShield")
 st.subheader("Smart Scam Detection System — Proyek DDP 1 Kelompok JOV 5")
 
-tab_pesan, tab_url, tab_batch = st.tabs([
+tab_pesan, tab_url, tab_batch, tab_file, tab_ss = st.tabs([
     "💬 Deteksi Pesan",
     "🔗 Cek URL Langsung",
     "📦 Batch Checker",
+    "📁 Cek File",
+    "📸 Screenshot Scanner",
 ])
 
 # --- TAB 1: DETEKSI PESAN ---
@@ -157,3 +161,12 @@ with tab_batch:
                     st.write(f"- **`{item['target']}`** ({item['size_kb']} KB) — Skor: **{item['score']}/100** | {item['level']}")
                     for r in item["reasons"]:
                         st.write(f"  - {r}")
+
+# --- TAB 4: CEK FILE ---
+with tab_file:
+    render_cek_file()
+
+
+# --- TAB 5: SCREENSHOT SCANNER ---
+with tab_ss:
+    render_screenshot_scanner()
