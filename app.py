@@ -1,62 +1,159 @@
-# Aplikasi utama antarmuka web Streamlit
 import streamlit as st
+from batch_checker import (
+    MAX_BATCH_FILES,
+    MAX_FILE_SIZE_MB,
+    parse_urls_from_text,
+    run_batch_check,
+)
 from detector import analyze_message
+from url_checker import IC4_REPORT_URL, analyze_url
 
 st.set_page_config(
-    page_title="ScamShield - Deteksi Pesan Penipuan",
+    page_title="ScamShield - Deteksi Penipuan Digital",
     page_icon="🛡️",
     layout="centered",
 )
 
 st.title("🛡️ ScamShield")
-st.subheader("Smart Scam Message Detection System — Proyek DDP 1 Kelompok JOV 5")
-st.write("Tempelkan isi pesan (SMS, WhatsApp, atau email) di bawah ini untuk memeriksa potensi penipuan digital.")
+st.subheader("Smart Scam Detection System — Proyek DDP 1 Kelompok JOV 5")
 
-# Contoh pesan cepat untuk pengujian
-with st.expander("Coba contoh pesan"):
-    col1, col2 = st.columns(2)
-    with col1:
-        if st.button("Contoh Pesan Scam (Paket APK)"):
-            st.session_state["input_msg"] = (
-                "Halo kak, ini dari kurir paket. Tolong cek resi dan lihat foto paket "
-                "melalui aplikasi berikut segera: http://bit.ly/cek-paket-anda.apk"
-            )
-    with col2:
-        if st.button("Contoh Pesan Aman"):
-            st.session_state["input_msg"] = (
-                "Halo, jangan lupa rapat kelompok DDP1 hari ini jam 15.00 WIB di perpustakaan ya."
-            )
+tab_pesan, tab_url, tab_batch = st.tabs([
+    "💬 Deteksi Pesan",
+    "🔗 Cek URL Langsung",
+    "📦 Batch Checker",
+])
 
-message_input = st.text_area(
-    "Isi Pesan:",
-    value=st.session_state.get("input_msg", ""),
-    height=150,
-    placeholder="Masukkan atau tempel teks pesan yang ingin diperiksa...",
-)
+# --- TAB 1: DETEKSI PESAN ---
+with tab_pesan:
+    st.write("Tempelkan isi pesan (SMS, WhatsApp, atau email) di bawah ini untuk memeriksa potensi penipuan digital.")
 
-if st.button("Analisis Pesan", type="primary", use_container_width=True):
-    if not message_input.strip():
-        st.warning("Silakan masukkan teks pesan terlebih dahulu.")
-    else:
-        result = analyze_message(message_input)
-        score = result["score"]
-        level = result["level"]
-        reasons = result["reasons"]
+    with st.expander("Coba contoh pesan"):
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("Contoh Pesan Scam (Paket APK)"):
+                st.session_state["input_msg"] = (
+                    "Halo kak, ini dari kurir paket. Tolong cek resi dan lihat foto paket "
+                    "melalui aplikasi berikut segera: http://bit.ly/cek-paket-anda.apk"
+                )
+        with col2:
+            if st.button("Contoh Pesan Aman"):
+                st.session_state["input_msg"] = (
+                    "Halo, jangan lupa rapat kelompok DDP1 hari ini jam 15.00 WIB di perpustakaan ya."
+                )
 
-        st.divider()
-        st.metric(label="Skor Risiko Penipuan", value=f"{score} / 100")
-        st.progress(score / 100)
+    message_input = st.text_area(
+        "Isi Pesan:",
+        value=st.session_state.get("input_msg", ""),
+        height=150,
+        placeholder="Masukkan atau tempel teks pesan yang ingin diperiksa...",
+    )
 
-        if score >= 60:
-            st.error(f"**Status Risiko:** {level}")
-        elif score >= 30:
-            st.warning(f"**Status Risiko:** {level}")
+    if st.button("Analisis Pesan", type="primary", use_container_width=True):
+        if not message_input.strip():
+            st.warning("Silakan masukkan teks pesan terlebih dahulu.")
         else:
-            st.success(f"**Status Risiko:** {level}")
+            result = analyze_message(message_input)
+            score = result["score"]
+            level = result["level"]
+            reasons = result["reasons"]
 
-        if reasons:
-            st.markdown("### Indikator yang Terdeteksi:")
-            for reason in reasons:
-                st.write(f"- {reason}")
+            st.divider()
+            st.metric(label="Skor Risiko Penipuan", value=f"{score} / 100")
+            st.progress(score / 100)
+
+            if score >= 60:
+                st.error(f"**Status Risiko:** {level}")
+            elif score >= 30:
+                st.warning(f"**Status Risiko:** {level}")
+            else:
+                st.success(f"**Status Risiko:** {level}")
+
+            if reasons:
+                st.markdown("### Indikator yang Terdeteksi:")
+                for reason in reasons:
+                    st.write(f"- {reason}")
+            else:
+                st.info("Tidak ditemukan pola atau kata kunci penipuan umum pada pesan ini.")
+
+# --- TAB 2: CEK URL LANGSUNG ---
+with tab_url:
+    st.write("Periksa satu tautan/URL secara langsung sebelum dibuka.")
+    st.caption(f"Referensi layanan & pelaporan penipuan: [IC4 - Laporkan Penipuan]({IC4_REPORT_URL})")
+
+    url_input = st.text_input(
+        "Alamat URL / Link:",
+        placeholder="Contoh: http://bit.ly/klaim-hadiah-gratis atau https://example.com",
+    )
+
+    if st.button("Cek URL Sekarang", type="primary", use_container_width=True):
+        if not url_input.strip():
+            st.warning("Silakan masukkan alamat URL terlebih dahulu.")
         else:
-            st.info("Tidak ditemukan pola atau kata kunci penipuan umum pada pesan ini.")
+            url_res = analyze_url(url_input)
+            u_score = url_res["score"]
+            u_level = url_res["level"]
+            u_reasons = url_res["reasons"]
+
+            st.divider()
+            st.write(f"**Target:** `{url_res['target']}`")
+            st.metric(label="Skor Risiko URL", value=f"{u_score} / 100")
+            st.progress(u_score / 100)
+
+            if u_score >= 60:
+                st.error(f"**Status Risiko:** {u_level}")
+            elif u_score >= 30:
+                st.warning(f"**Status Risiko:** {u_level}")
+            else:
+                st.success(f"**Status Risiko:** {u_level}")
+
+            if u_reasons:
+                st.markdown("### Indikator yang Terdeteksi:")
+                for r in u_reasons:
+                    st.write(f"- {r}")
+            else:
+                st.info("Tidak ditemukan indikator risiko mencurigakan pada struktur URL ini.")
+
+            if u_score >= 30:
+                st.info(f"Jika terindikasi penipuan, cek panduan pelaporan di [IC4 - Laporkan Penipuan]({url_res['report_url']}).")
+
+# --- TAB 3: BATCH CHECKER ---
+with tab_batch:
+    st.write("Periksa **beberapa URL** dan/atau **beberapa file** sekaligus dalam satu kali klik.")
+    st.caption(f"Batas batch: maksimal **{MAX_BATCH_FILES} file**, ukuran maksimal **{MAX_FILE_SIZE_MB} MB per file**.")
+
+    batch_urls_text = st.text_area(
+        "Daftar URL (satu URL per baris):",
+        height=130,
+        placeholder="https://s.id/cek-resi-paket\nhttp://192.168.1.10/login\nhttps://www.ic4.id/layanan/laporkan-penipuan",
+    )
+
+    batch_files = st.file_uploader(
+        "Unggah beberapa file sekaligus:",
+        accept_multiple_files=True,
+    )
+
+    if st.button("Jalankan Batch Checker", type="primary", use_container_width=True):
+        urls_to_check = parse_urls_from_text(batch_urls_text)
+        files_to_check = batch_files or []
+
+        if not urls_to_check and not files_to_check:
+            st.warning("Masukkan minimal satu URL atau unggah minimal satu file.")
+        else:
+            batch_res = run_batch_check(urls=urls_to_check, files=files_to_check)
+
+            for warn in batch_res["warnings"]:
+                st.warning(warn)
+
+            if batch_res["urls"]:
+                st.markdown("### Hasil Cek URL")
+                for item in batch_res["urls"]:
+                    st.write(f"- **`{item['target']}`** — Skor: **{item['score']}/100** | {item['level']}")
+                    for r in item["reasons"]:
+                        st.write(f"  - {r}")
+
+            if batch_res["files"]:
+                st.markdown("### Hasil Cek File")
+                for item in batch_res["files"]:
+                    st.write(f"- **`{item['target']}`** ({item['size_kb']} KB) — Skor: **{item['score']}/100** | {item['level']}")
+                    for r in item["reasons"]:
+                        st.write(f"  - {r}")
