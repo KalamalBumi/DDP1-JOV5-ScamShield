@@ -1,0 +1,173 @@
+/* theme.css: menyelaraskan halaman scanner dengan palet beranda.
+   Hanya berlaku di body.page-theme (halaman scanner), beranda tidak terpengaruh. */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+body.page-theme {
+    /* Variabel dari style.css ditimpa di level body, jadi semua elemen ikut berubah */
+    --bg-page: #EBF8FD;
+    --bg-card: rgba(255, 255, 255, 0.92);
+    --text-main: #1F2A33;
+    --text-muted: #4A5A66;
+    --border: rgba(185, 227, 242, 0.9);
+    --primary: #46B5E0;
+    --primary-hover: #35A7D3;
+    --primary-soft: #EBF8FD;
+    --radius: 16px;
+    --shadow: 0 14px 36px rgba(31, 42, 51, 0.06), 0 2px 6px rgba(31, 42, 51, 0.03);
+
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    color: var(--text-main);
+    background:
+        radial-gradient(circle at 12% 8%, rgba(86, 193, 233, 0.25), transparent 34%),
+        radial-gradient(circle at 88% 22%, rgba(86, 193, 233, 0.16), transparent 30%),
+        radial-gradient(circle at 50% 92%, rgba(86, 193, 233, 0.14), transparent 38%),
+        #DFF4FB;
+}
+
+/* Navbar: sama dengan beranda */
+body.page-theme .navbar {
+    height: 70px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+}
+body.page-theme .nav-inner { height: 100%; }
+body.page-theme .brand {
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.03em;
+}
+body.page-theme .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #ffffff, #EBF8FD);
+    border: 1px solid var(--border);
+    color: #267FA5;
+    box-shadow: 0 4px 12px rgba(86, 193, 233, 0.2);
+}
+body.page-theme .brand-icon .icon { width: 20px; height: 20px; }
+body.page-theme .nav-links { gap: 8px; }
+body.page-theme .nav-link {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+}
+body.page-theme .nav-link:hover,
+body.page-theme .nav-link.active {
+    color: #267FA5;
+    background: #DFF4FB;
+}
+
+/* Judul halaman */
+body.page-theme .scanner-header h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+/* Tab */
+body.page-theme .tab-btn {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: var(--border);
+    color: var(--text-muted);
+    border-radius: 12px;
+}
+body.page-theme .tab-btn:hover {
+    color: #267FA5;
+    border-color: #56C1E9;
+}
+body.page-theme .tab-btn.active {
+    background: linear-gradient(135deg, #62CAF0, #46B5E0);
+    border-color: #46B5E0;
+    color: #082938;
+    box-shadow: 0 6px 16px rgba(70, 181, 224, 0.25);
+}
+
+/* Kartu scanner */
+body.page-theme .scanner-card {
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+/* Tombol */
+body.page-theme .btn {
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+body.page-theme .btn:hover:not(:disabled) { transform: translateY(-2px); }
+body.page-theme .btn-primary {
+    background: linear-gradient(135deg, #62CAF0, #46B5E0);
+    border: 1px solid #46B5E0;
+    color: #082938;
+    font-weight: 700;
+}
+body.page-theme .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #72D1F3, #52BFE8);
+    box-shadow: 0 8px 20px rgba(38, 127, 165, 0.15);
+}
+body.page-theme .btn-secondary:hover { background: #EBF8FD; }
+body.page-theme .btn-chip {
+    background: #EBF8FD;
+    border: 1px solid var(--border);
+    color: #267FA5;
+    border-radius: 999px;
+    font-weight: 600;
+}
+body.page-theme .btn-chip:hover { background: #d6f0fa; }
+
+/* Input */
+body.page-theme input[type="text"],
+body.page-theme textarea,
+body.page-theme .file-input {
+    border-color: var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+body.page-theme .file-input { background: #F4FBFE; border-style: dashed; }
+body.page-theme input[type="text"]:focus,
+body.page-theme textarea:focus {
+    border-color: #56C1E9;
+    box-shadow: 0 0 0 4px rgba(86, 193, 233, 0.2);
+}
+
+/* Hasil dan elemen pendukung */
+body.page-theme .result-area { border-top-color: var(--border); }
+body.page-theme .alert-info {
+    background: #EBF8FD;
+    color: #267FA5;
+    border-color: #B9E3F2;
+}
+body.page-theme .preview-box,
+body.page-theme .meta-item,
+body.page-theme .tech-details { background: #F4FBFE; }
+body.page-theme .progress-track { background: #DFF4FB; }
+
+/* Footer */
+body.page-theme .footer {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+}
+
+/* Hormati pengaturan "kurangi animasi" */
+@media (prefers-reduced-motion: reduce) {
+    body.page-theme * { transition: none !important; }
+}
+
+body.page-theme .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}

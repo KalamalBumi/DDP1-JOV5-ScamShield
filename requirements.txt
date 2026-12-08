@@ -1,4 +1,5 @@
-streamlit
+flask
 pytesseract
 pillow
 requests
+urllib3
