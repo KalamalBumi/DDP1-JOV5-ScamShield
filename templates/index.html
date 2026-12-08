@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}ScamShield — Lindungi Diri dari Penipuan Digital{% endblock %}
+
+{% block body_class %}page-home{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero" id="beranda">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">
+                <svg class="icon" style="width:14px;height:14px"><use href="#i-sparkles"/></svg>
+                Periksa Sebelum Percaya
+            </span>
+            <h1>Cek penipuan digital sebelum kamu klik.</h1>
+            <p>Deteksi pesan mencurigakan, tautan asing, file berbahaya, dan screenshot chat dalam hitungan detik.</p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('scanner') }}" class="btn btn-primary btn-lg">
+                    <span>Mulai Pemeriksaan Sekarang</span>
+                    <svg class="icon"><use href="#i-arrow-right"/></svg>
+                </a>
+                <a href="#fitur" class="btn btn-ghost btn-lg">Lihat Fitur</a>
+            </div>
+
+            <div class="trust-strip">
+                <svg class="icon" style="color:var(--ss-sky-dark)"><use href="#i-shield"/></svg>
+            </div>
+        </div>
+
+        <!-- Shield animasi -->
+        <div class="shield-stage" aria-hidden="true">
+            <div class="orbit orbit-1"><span class="orbit-dot"></span></div>
+            <div class="orbit orbit-2"></div>
+
+            <div class="shield-card" id="shieldCard">
+                <span class="shield-pulse"></span>
+                <span class="shield-pulse delay"></span>
+
+                <div class="shield-float">
+                    <svg class="shield-svg" viewBox="0 0 120 136" fill="none">
+                        <defs>
+                            <linearGradient id="shieldGrad" x1="15" y1="7" x2="105" y2="129" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="55%" stop-color="#DFF4FB"/>
+                                <stop offset="100%" stop-color="#8FD8F4"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M60 7 105 24v34c0 31-18 54-45 69C33 112 15 89 15 58V24L60 7Z"
+                              fill="url(#shieldGrad)" stroke="#B35837" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M60 18 94 31v27c0 24-13 43-34 55C39 101 26 82 26 58V31l34-13Z"
+                              fill="#56C1E9" fill-opacity="0.22"/>
+                        <path class="shield-check" d="m43 66 12 12 24-27"
+                              stroke="#1F2A33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="scan-beam"></span>
+                </div>
+
+                <div class="shield-pill">
+                    <span class="live-dot"></span>
+                    <span>PERISAI AKTIF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FITUR -->
+<section class="section" id="fitur">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Kemampuan Utama</span>
+            <h2>5 Mode Pemeriksaan Terpadu</h2>
+            <p>Pilih jenis konten yang ingin diperiksa, dari chat sampai file yang kamu terima.</p>
+        </div>
+
+        <div class="features-grid">
+            <article class="card">
+                <div class="card-icon"><svg class="icon"><use href="#i-message"/></svg></div>
+                <h3>Deteksi Pesan</h3>
+                <p>Analisis pola bahasa urgensi, modus kurir paket, undian palsu, hingga tautan berbahaya di SMS atau WhatsApp.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon"><svg class="icon"><use href="#i-link"/></svg></div>
+                <h3>Cek URL Langsung</h3>
+                <p>Periksa struktur link dan kunjungi halaman secara aman di server untuk mendeteksi phishing atau pengalihan tersembunyi.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon"><svg class="icon"><use href="#i-package"/></svg></div>
+                <h3>Batch Checker</h3>
+                <p>Periksa banyak tautan dan beberapa file sekaligus dalam satu kali proses untuk pengecekan massal.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon"><svg class="icon"><use href="#i-file-search"/></svg></div>
+                <h3>Cek File</h3>
+                <p>Deteksi tipe asli file (magic bytes) untuk mencegah jebakan <code>.apk</code> yang menyamar sebagai PDF atau foto.</p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon"><svg class="icon"><use href="#i-scan"/></svg></div>
+                <h3>Screenshot Scanner</h3>
+                <p>Ekstrak teks otomatis dari tangkapan layar chat atau bukti transfer, lalu analisis indikasi penipuannya.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Pertanyaan Umum</span>
+            <h2>FAQ Seputar ScamShield</h2>
+            <p>Jawaban singkat untuk hal-hal yang paling sering ditanyakan sebelum kamu memeriksa pesan atau tautan.</p>
+        </div>
+
+        <div class="faq-wrap">
+            <details class="faq-item" open>
+                <summary>
+                    <span>Apakah aman menempelkan link penipuan ke dalam ScamShield?</span>
+                    <svg class="icon faq-chevron"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="faq-body">
+                    Aman. ScamShield hanya menganalisis pola teks, struktur domain, dan metadata tautan. Halaman yang diperiksa dibaca sebagai teks dan tidak dijalankan.
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    <span>Mengapa file berekstensi .APK lewat chat sangat berbahaya?</span>
+                    <svg class="icon faq-chevron"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="faq-body">
+                    File <code>.apk</code> adalah paket instalasi aplikasi Android. Penipu sering menyamarkannya sebagai "Surat Undangan" atau "Cek Resi Paket" untuk mencuri kode OTP SMS dan membobol akun m-banking.
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    <span>Apakah skor "Aman" menjamin 100% bebas penipuan?</span>
+                    <svg class="icon faq-chevron"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="faq-body">
+                    Skor ScamShield adalah indikator bantuan awal. Tetap pastikan identitas pengirim lewat kanal resmi dan jangan pernah memberikan kode OTP, PIN, atau kata sandi kepada siapa pun.
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>
+                    <span>Apa yang harus dilakukan jika terlanjur mengklik tautan berbahaya?</span>
+                    <svg class="icon faq-chevron"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="faq-body">
+                    Segera putuskan koneksi internet, ubah kata sandi akun penting dari perangkat lain yang aman, hubungi call center resmi bank jika terkait transaksi, dan laporkan kasusnya ke pihak berwenang.
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+    <div class="container cta-inner">
+        <div>
+            <h2>Masih ragu? Periksa dulu sebelum percaya.</h2>
+            <p>Tempel pesan, tautan, atau file yang mencurigakan. Hasilnya keluar dalam hitungan detik.</p>
+        </div>
+        <a href="{{ url_for('scanner') }}" class="btn btn-primary btn-lg">
+            <span>Mulai Pemeriksaan</span>
+            <svg class="icon"><use href="#i-arrow-right"/></svg>
+        </a>
+    </div>
+</section>
+{% endblock %}
