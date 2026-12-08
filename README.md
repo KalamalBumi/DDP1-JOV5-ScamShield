@@ -1,155 +1,144 @@
 # ScamShield 🛡️
 
-**Smart Scam Message Detection System**, aplikasi web untuk membantu mengenali tanda-tanda pesan, tautan, dan file yang berpotensi berbahaya. Proyek DDP 1 Kelompok JOV 5.
+**Smart Scam Message Detection System** — aplikasi web berbasis analisis heuristik dan inspeksi multi-lapis untuk mendeteksi indikasi penipuan pada pesan teks, tautan (URL), tangkapan layar (*screenshot*), dan dokumen digital. Dikembangkan sebagai Proyek Akhir DDP 1 oleh **Kelompok JOV 5**.
 
-> ScamShield adalah alat bantu edukasi berbasis indikator dan heuristik. Hasil “Rendah” bukan jaminan bahwa pesan, situs, atau file aman. Periksa kembali melalui kanal resmi sebelum mengambil tindakan.
+> **Catatan:** ScamShield adalah alat bantu edukasi berbasis indikator dan aturan heuristik. Skor **Rendah** bukan jaminan keamanan mutlak—selalu verifikasi informasi melalui kanal resmi sebelum bertindak.
 
-## Tentang
+---
 
-Pesan penipuan sering memakai tekanan waktu, hadiah, tautan login palsu, atau file yang menyamar sebagai dokumen. ScamShield menggabungkan beberapa pemeriksaan dalam satu aplikasi agar pengguna dapat melihat alasan di balik sebuah hasil, bukan hanya menerima label risiko.
+## Features
 
-Aplikasi menyediakan pemeriksaan cepat untuk satu masukan dan pemeriksaan batch untuk beberapa URL atau file. Untuk URL, pemeriksaan struktur berjalan tanpa membuka situs; opsi live dapat menambahkan pemeriksaan halaman secara terbatas.
+- **Multi-Layer Message Analysis (`detector.py`):** Mendeteksi pola rekayasa sosial seperti urgensi waktu, iming-iming hadiah, permintaan OTP/kata sandi, penyamaran institusi, hingga tawaran investasi/lowongan palsu.
+- **Static & Live URL Inspection (`url_checker.py`, `url_inspector.py`):** Memeriksa struktur domain, TLD berisiko, *typosquatting* merek, dan pemendek tautan secara statis, dengan opsi mode *live* untuk melacak rantai pengalihan (*redirect*) secara aman.
+- **Human-Readable Risk Explainer (`url_explainer.py`):** Menerjemahkan indikator teknis URL menjadi penjelasan bahasa sehari-hari beserta rujukan pelaporan resmi ke **IC4 Indonesia**.
+- **Deep File & Binary Inspection (`file_checker.py`):** Memvalidasi kesesuaian ekstensi dengan *magic bytes* file, mendeteksi ekstensi ganda, izin berbahaya pada `.apk`, skrip aktif pada `.pdf`, serta *macro* pada dokumen Office.
+- **Bilingual OCR Screenshot Scanner (`screenshot_scanner.py`):** Mengekstrak teks dari gambar menggunakan **Tesseract OCR** (`ind+eng`) untuk langsung diteruskan ke mesin analisis pesan.
+- **Batch Processing (`batch_checker.py`):** Memindai hingga 10 file (maks. 5 MB/file) dan daftar URL secara bersamaan dalam satu kali permintaan.
 
-## Fitur
+---
 
-| Fitur | Yang diperiksa |
-|---|---|
-| **Analisis pesan** | Indikator seperti permintaan OTP atau kata sandi, urgensi, hadiah, transfer, penyamaran institusi, lowongan, investasi, dan tautan mencurigakan |
-| **Pemeriksaan URL** | Struktur hostname dan URL, protokol HTTP, alamat IP, domain pemendek/hosting, TLD, kata pancingan, ekstensi file berisiko, dan karakter mirip pada nama merek |
-| **Pemeriksaan URL live (opsional)** | Pemeriksaan halaman dan pengalihan secara terbatas untuk mencari indikator tambahan. Proses ini mengakses alamat yang diperiksa |
-| **Pemeriksaan file** | Ekstensi dibandingkan dengan isi file, pola ekstensi ganda, APK dan izinnya, indikator PDF aktif, serta macro Office |
-| **Scan screenshot** | Mengambil teks dari gambar menggunakan OCR Bahasa Indonesia dan Inggris; hasil teks dapat dilanjutkan untuk diperiksa |
-| **Pemeriksaan batch** | Memeriksa beberapa URL dan file sekaligus. Maksimal 10 file; file di atas 5 MB dilewati |
-| **Penjelasan hasil URL** | Mengubah indikator teknis menjadi penjelasan yang lebih mudah dibaca dan menyertakan tautan pelaporan IC4 |
+## Tech Stack & Architecture Highlights
 
-### Tingkat risiko
+| Layer | Technology | Peran & Alasan Pemilihan |
+| --- | --- | --- |
+| **Backend & Web** | Python 3.10+ · Flask | Menyediakan *routing* halaman web dan REST API ringan untuk pemrosesan *in-memory* tanpa menyimpan data pribadi ke database. |
+| **OCR Engine** | Tesseract OCR · `pytesseract` · Pillow | Ekstraksi teks dwibahasa (`ind+eng`) dari *screenshot* bukti percakapan penipuan. |
+| **Network & HTTP** | `requests` · `urllib3` | Inspeksi *header* HTTP dan pelacakan *redirect* URL pada mode *live* dengan kontrol *timeout* ketat. |
+| **Frontend** | Jinja2 Templates · Vanilla CSS & JS | Antarmuka interaktif responsif tanpa dependensi *build step* eksternal. |
 
-| Skor | Label |
-|---:|---|
-| 0–29 | Rendah (Cenderung Aman) |
-| 30–59 | Sedang (Perlu Waspada) |
-| 60–100 | Tinggi (Indikasi Kuat Scam/Berbahaya) |
+### Risk Scoring Matrix
 
-Skor berasal dari aturan heuristik. False positive dan false negative tetap mungkin terjadi.
+| Skor | Tingkat Risiko | Interpretasi |
+| ---: | --- | --- |
+| **0 – 29** | Rendah | Cenderung aman; tidak ditemukan indikator penipuan signifikan. |
+| **30 – 59** | Sedang | Perlu waspada; ditemukan beberapa pola mencurigakan. |
+| **60 – 100** | Tinggi | Indikasi kuat penipuan atau file/tautan berbahaya. |
 
-## Teknologi
+---
 
-- Python 3.10+
-- [Flask](https://flask.palletsprojects.com/) untuk aplikasi web dan API
-- Pillow untuk membaca gambar
-- [pytesseract](https://pypi.org/project/pytesseract/) sebagai penghubung OCR
-- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) dengan data bahasa Indonesia dan Inggris
-- Requests dan urllib3 untuk pemeriksaan URL
+## Quick Start
 
-## Menjalankan aplikasi
+### 1. Prasyarat Sistem
+- **Python 3.10+** dan **Git**
+- **Tesseract OCR** terpasang di sistem dengan paket bahasa **`ind`** dan **`eng`** (pastikan perintah `tesseract --version` terbaca di terminal).
 
-### Prasyarat
+### 2. Clone & Install Dependencies
 
-- Git
-- Python 3.10 atau lebih baru
-- Tesseract OCR terpasang dan dapat dipanggil dari terminal
-- Data bahasa Tesseract `ind` dan `eng` untuk OCR Bahasa Indonesia dan Inggris
-
-Pasang Tesseract sesuai sistem operasi yang digunakan. Pastikan perintah `tesseract --version` berjalan. Di Windows, jika Tesseract belum tersedia di `PATH`, tambahkan folder instalasinya ke `PATH`.
-
-### Instalasi
-
-```bash
+**Windows (PowerShell):**
+```powershell
 git clone https://github.com/KalamalBumi/DDP1-JOV5-ScamShield.git
 cd DDP1-JOV5-ScamShield
 
 python -m venv .venv
-```
-
-Aktifkan virtual environment:
-
-```bash
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# macOS / Linux
-source .venv/bin/activate
-```
-
-Pasang dependensi dan jalankan aplikasi:
-
-```bash
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+```
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/KalamalBumi/DDP1-JOV5-ScamShield.git
+cd DDP1-JOV5-ScamShield
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Run Application
+
+```bash
 python app.py
 ```
 
-Buka [http://127.0.0.1:5000](http://127.0.0.1:5000) di browser.
+Buka **[http://127.0.0.1:5000](http://127.0.0.1:5000)** di browser.
 
-### Konfigurasi development
+---
 
-Debug Flask mati secara default. Untuk menyalakannya saat pengembangan lokal:
+## Web Pages & API Reference
 
-```powershell
-$env:FLASK_DEBUG = "1"
-python app.py
-```
+### Web Pages
 
-Jangan aktifkan debug server untuk penggunaan publik.
+| URL | Deskripsi |
+| --- | --- |
+| `/` | Halaman utama (*landing page*) dengan ringkasan fitur dan akses cepat pemindaian. |
+| `/scanner` | Halaman interaktif pemindaian pesan, URL, file, *screenshot*, dan *batch*. |
 
-## API
+### REST API Endpoints
 
-Semua endpoint berada di aplikasi Flask lokal.
+| Endpoint | Method | Payload / Input | Deskripsi |
+| --- | --- | --- | --- |
+| `/api/scan/message` | `POST` | JSON: `{"text": "..."}` | Menganalisis teks pesan dan mengembalikan skor serta indikator. |
+| `/api/scan/url` | `POST` | JSON: `{"url": "...", "live": false}` | Memeriksa struktur URL (dan inspeksi halaman jika `live: true`). |
+| `/api/scan/file` | `POST` | `multipart/form-data` (`file`) | Memeriksa *magic bytes*, struktur internal, dan potensi bahaya file. |
+| `/api/scan/screenshot` | `POST` | `multipart/form-data` (`image`) | Mengekstrak teks gambar via OCR dan menganalisis isinya. |
+| `/api/scan/batch` | `POST` | `multipart/form-data` (`urls`, `files`, `live`) | Pemindaian massal (maks. 10 file @ 5 MB, total maks. 25 MB). |
 
-| Endpoint | Metode | Masukan |
-|---|---|---|
-| `/api/scan/message` | POST | JSON: `{"text": "isi pesan"}` |
-| `/api/scan/url` | POST | JSON: `{"url": "contoh.com", "live": false}` |
-| `/api/scan/file` | POST | Multipart form dengan field `file` |
-| `/api/scan/screenshot` | POST | Multipart form dengan field `image` |
-| `/api/scan/batch` | POST | Multipart form dengan field `urls`, `files`, dan opsional `live` |
+---
 
-Endpoint scan mengembalikan hasil JSON. URL batch diisi satu URL per baris. Pemeriksaan batch menerima maksimal 10 file dan membatasi ukuran tiap file hingga 5 MB. Total upload satu request dibatasi 25 MB.
-
-## Struktur proyek
+## Project Structure
 
 ```text
 DDP1-JOV5-ScamShield/
-├── app.py                 # Aplikasi Flask, halaman web, dan endpoint API
-├── detector.py            # Analisis indikator scam pada pesan
-├── url_checker.py         # Pemeriksaan struktur URL dan skor awal
-├── url_inspector.py       # Pemeriksaan URL live secara terbatas
-├── url_explainer.py       # Penjelasan hasil URL dalam bahasa sehari-hari
-├── file_checker.py        # Analisis tipe, ekstensi, dan indikator file
-├── screenshot_scanner.py  # OCR screenshot dengan Tesseract
-├── batch_checker.py       # Pemeriksaan beberapa URL dan file
-├── requirements.txt       # Dependensi Python
+├── app.py                   # Entry point Flask, routing halaman web, dan REST API
+├── detector.py              # Mesin analisis heuristik dan kamus indikator pesan
+├── url_checker.py           # Validasi struktur URL, TLD, dan kemiripan domain
+├── url_inspector.py         # Pelacakan redirect dan inspeksi HTTP mode live
+├── url_explainer.py         # Generator penjelasan risiko URL & rujukan IC4
+├── file_checker.py          # Analisis signature file, APK, PDF, dan macro Office
+├── screenshot_scanner.py    # Integrasi Tesseract OCR (ind+eng) untuk gambar
+├── batch_checker.py         # Orkestrasi pemindaian massal URL dan file
 ├── templates/
-│   ├── base.html
-│   ├── index.html
-│   └── scanner.html
-└── static/
-    ├── css/               # Gaya halaman dan tema
-    └── js/                # Interaksi scanner dan efek antarmuka
+│   ├── base.html            # Kerangka layout utama Jinja2
+│   ├── index.html           # Halaman beranda aplikasi
+│   └── scanner.html         # Antarmuka pemindai multi-fitur
+├── static/
+│   ├── css/                 # Stylesheet tema dan tata letak (home, style, theme)
+│   └── js/                  # Logika interaksi scanner dan animasi UI
+└── requirements.txt         # Daftar dependensi Python
 ```
 
-## Catatan keamanan dan privasi
+---
 
-- Pemeriksaan pesan dan file dilakukan oleh kode aplikasi; aplikasi tidak menyimpan riwayat scan ke database.
-- Pemeriksaan URL biasa menilai struktur alamat tanpa membuka halaman tujuan.
-- Mode live menghubungi URL yang dimasukkan untuk memeriksa respons/pengalihan. Gunakan hanya untuk alamat yang memang ingin diperiksa.
-- Screenshot diproses untuk mengambil teks OCR; jangan unggah gambar yang memuat informasi pribadi atau rahasia.
-- File dianalisis dari byte yang diunggah dan tidak dijalankan oleh pemeriksa.
-- Hindari mengirim OTP, PIN, kata sandi, atau informasi rekening ke siapa pun, termasuk ke situs yang mencurigakan.
-- Jika menemukan dugaan penipuan, verifikasi melalui kanal resmi. ScamShield juga menyediakan rujukan pelaporan ke [IC4 Indonesia](https://www.ic4.id/layanan/laporkan-penipuan).
+## Security & Limitations
 
-## Batasan
+- **Privasi Terjaga:** Pemrosesan dilakukan di memori tanpa menyimpan riwayat pesan atau file pengguna ke database.
+- **Batas Heuristik:** Aplikasi tidak mengeksekusi file biner dan bukan pengganti antivirus; *false positive* maupun *false negative* tetap dapat terjadi.
+- **Kualitas OCR:** Akurasi pemindaian *screenshot* bergantung pada resolusi, orientasi, dan keterbacaan teks pada gambar.
 
-- Deteksi menggunakan aturan dan indikator, bukan jaminan atau vonis keamanan.
-- File tidak dijalankan dan aplikasi bukan pengganti antivirus atau analisis malware khusus.
-- Hasil OCR bergantung pada kualitas, orientasi, dan keterbacaan screenshot.
-- Pemeriksaan live dibatasi dan tidak dapat memastikan keamanan seluruh halaman, unduhan, atau perilaku situs.
+---
 
-## Tim
+## Configuration (Environment Variables)
 
-Proyek akhir mata kuliah DDP 1 oleh **Kelompok JOV 5**.
+| Variable | Default | Deskripsi |
+| --- | --- | --- |
+| `FLASK_DEBUG` | `0` | Ubah ke `1` untuk mengaktifkan mode *debug* saat pengembangan lokal (jangan aktifkan di publik). |
 
-| Anggota | NPM | Fokus tugas |
-|---|---:|---|
-| **Kalamal Nan Bumi** | `2606806502` | Batch checker, pemeriksaan URL dan rujukan pelaporan IC4, serta kamus pesan |
-| **Reifan Fauzan Putra Sebayang** | `2606860076` | Pemeriksaan file dan screenshot message scanner (OCR) |
-| **Vanessa Josephin Gwi** | `2606749051` | UI/UX dan kamus pesan |
+---
+
+## Team — Kelompok JOV 5
+
+| Nama Anggota | NPM | Fokus Kontribusi |
+| --- | ---: | --- |
+| **Kalamal Nan Bumi** | `2606806502` | `batch_checker.py`, pemeriksaan URL & integrasi rujukan IC4, serta kamus indikator pesan. |
+| **Reifan Fauzan Putra Sebayang** | `2606860076` | `file_checker.py` (inspeksi biner/dokumen) dan `screenshot_scanner.py` (OCR). |
+| **Vanessa Josephin Gwi** | `2606749051` | Arsitektur UI/UX Flask (`templates/`, `static/`), integrasi frontend-API, dan kamus pesan. |
