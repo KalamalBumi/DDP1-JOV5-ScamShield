@@ -2,8 +2,6 @@
 
 **Smart Scam Message Detection System** - website berbasis analisis heuristik. Dikembangkan sebagai Proyek Akhir DDP 1 oleh **Kelompok JOV 5**.
 
-> **Catatan:** ScamShield adalah alat bantu edukasi berbasis indikator dan aturan heuristik. Skor **Rendah** bukan jaminan keamanan mutlak—selalu verifikasi informasi melalui kanal resmi sebelum bertindak.
-
 ---
 
 ## Features
