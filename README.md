@@ -1,6 +1,6 @@
 # ScamShield 🛡️
 
-**Smart Scam Message Detection System** — aplikasi web berbasis analisis heuristik dan inspeksi multi-lapis untuk mendeteksi indikasi penipuan pada pesan teks, tautan (URL), tangkapan layar (*screenshot*), dan dokumen digital. Dikembangkan sebagai Proyek Akhir DDP 1 oleh **Kelompok JOV 5**.
+**Smart Scam Message Detection System** - website berbasis analisis heuristik. Dikembangkan sebagai Proyek Akhir DDP 1 oleh **Kelompok JOV 5**.
 
 > **Catatan:** ScamShield adalah alat bantu edukasi berbasis indikator dan aturan heuristik. Skor **Rendah** bukan jaminan keamanan mutlak—selalu verifikasi informasi melalui kanal resmi sebelum bertindak.
 
@@ -136,9 +136,8 @@ DDP1-JOV5-ScamShield/
 ---
 
 ## Team — Kelompok JOV 5
-
-| Nama Anggota | NPM | Fokus Kontribusi |
-| --- | ---: | --- |
-| **Kalamal Nan Bumi** | `2606806502` | `batch_checker.py`, pemeriksaan URL & integrasi rujukan IC4, serta kamus indikator pesan. |
-| **Reifan Fauzan Putra Sebayang** | `2606860076` | `file_checker.py` (inspeksi biner/dokumen) dan `screenshot_scanner.py` (OCR). |
-| **Vanessa Josephin Gwi** | `2606749051` | Arsitektur UI/UX Flask (`templates/`, `static/`), integrasi frontend-API, dan kamus pesan. |
+| Anggota | NPM | Fokus tugas |
+|---|---:|---|
+| **Kalamal Nan Bumi** | `2606806502` | Batch checker, pemeriksaan URL dan rujukan pelaporan IC4, serta kamus pesan |
+| **Reifan Fauzan Putra Sebayang** | `2606860076` | Pemeriksaan file dan screenshot message scanner (OCR) |
+| **Vanessa Josephin Gwi** | `2606749051` | UI/UX, kamus pesan dengan cyrillic words, Quality Check |
