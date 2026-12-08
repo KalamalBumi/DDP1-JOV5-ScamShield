@@ -147,4 +147,9 @@ DDP1-JOV5-ScamShield/
 ## Tim
 
 Proyek akhir mata kuliah DDP 1 oleh **Kelompok JOV 5**.
-Kalamal Nan Bumi - 2606806502
+
+| Anggota | NPM | Fokus tugas |
+|---|---:|---|
+| **Kalamal Nan Bumi** | `2606806502` | Batch checker, pemeriksaan URL dan rujukan pelaporan IC4, serta kamus pesan |
+| **Reifan Fauzan Putra Sebayang** | `2606860076` | Pemeriksaan file dan screenshot message scanner (OCR) |
+| **Vanessa Josephin Gwi** | `2606749051` | UI/UX dan kamus pesan |
