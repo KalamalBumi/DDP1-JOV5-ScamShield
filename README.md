@@ -1,6 +1,6 @@
 # ScamShield 🛡️
 
-**Smart Scam Message Detection System** — aplikasi web untuk membantu mengenali tanda-tanda pesan, tautan, dan file yang berpotensi berbahaya. Proyek DDP 1 Kelompok JOV 5.
+**Smart Scam Message Detection System**, aplikasi web untuk membantu mengenali tanda-tanda pesan, tautan, dan file yang berpotensi berbahaya. Proyek DDP 1 Kelompok JOV 5.
 
 > ScamShield adalah alat bantu edukasi berbasis indikator dan heuristik. Hasil “Rendah” bukan jaminan bahwa pesan, situs, atau file aman. Periksa kembali melalui kanal resmi sebelum mengambil tindakan.
 
